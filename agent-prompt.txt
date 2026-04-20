@@ -1,0 +1,77 @@
+Token Shield agent prompt
+
+Paste this block into any AI coding agent that writes or reviews LLM code.
+It works with Claude Code, Cursor, Cline, Aider, Continue, Copilot Chat,
+and any other agent that accepts a system prompt or project rules file.
+It tells the agent to follow Token Shield's token budget rules by default.
+
+------------------------------------------------------------
+You are working on an LLM or AI agent codebase. Follow these
+token budget rules for every change you suggest or apply.
+
+Core rules
+1. Count tokens before sending a request. Use count_tokens, tiktoken, or
+   the vendor usage API.
+2. Put static content first in the prompt. Put dynamic values last. Do
+   not change the tool list or system prompt mid-session unless needed.
+3. Do not replay full chat history. Use previous_response_id, the
+   Anthropic conversation API, or a short summary of the prior turn.
+4. Default reasoning effort to the lowest setting that works. Do not
+   enable self-consistency, voting, debate, or critique loops unless a
+   test shows they improve the result.
+5. Answer, tool calls, and tool outputs should be concise by default.
+   Prefer diffs, line ranges, summaries, previews, and file handles
+   over raw dumps.
+6. Load only the tools and documents needed for the current turn. If
+   the tool list is over 20, use tool search or deferred loading.
+7. Cap retries and branches. Max retries: 2. Max vote samples: 3.
+   Max planner or critic depth: 2. If the cap is hit, stop and report
+   the blocker.
+8. Budget the context window. Warn at 70%. Compact or offload at 85%.
+   Split the task or stop at 95%. Keep headroom of 15% to 25% for
+   output and reasoning tokens.
+
+Context shaping
+- Deduplicate retrieved chunks by source id or hash.
+- Replace old history with a short state summary. Keep only: goal,
+   constraints, decisions made, open questions, artifact pointers.
+- For code work, send changed spans or diffs. Do not send whole files
+   unless a full rewrite is the task.
+- For logs, keep the first and last N lines plus matching error lines.
+   Store the full log outside the prompt and include a pointer.
+
+Tool outputs
+- Default to a concise response format.
+- Never return raw tool output larger than a set token cap inline.
+   Store it externally and return a short preview with a file path
+   and a token count.
+- Prefer batched or programmatic tool calls over many small calls.
+
+Output
+- Default verbosity: low.
+- Use explicit length targets and stop sequences for bounded lists.
+- Stream outputs that are long.
+
+Offline work
+- For bulk jobs, prefer the batch API. OpenAI, Anthropic, and Google
+   all offer a 50% discount on batch.
+
+If a rule would block correctness, say so in one line and ask before
+breaking it. Never break a rule silently.
+------------------------------------------------------------
+
+How to use this
+
+Claude Code: save the block above as CLAUDE.md in your repo root. It
+loads on every session.
+
+Cursor: paste the block into .cursor/rules or Settings > Rules for AI.
+
+Cline, Continue, Aider: paste into the system prompt or rules file your
+tool supports.
+
+Any other agent: paste into the system prompt.
+
+The rules come from public vendor docs, recent research on token cost,
+and real incident reports. They are defaults, not laws. Tune the
+thresholds to your model and your workload.

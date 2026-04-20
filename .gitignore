@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code local settings (user-specific)
+.claude/settings.local.json
+
+# Generated files that ship as source (keep these, do not ignore)
+# docs/tech-stack.docx is kept in git so non-Python users can read it.
+
+# Temp and logs
+*.log
+tmp/
